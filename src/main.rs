@@ -3,6 +3,7 @@ mod perceptron;
 mod apprentissage;
 
 use motif::{Motif, A, C};
+use apprentissage::Etape;
 
 fn afficher(m: &Motif) {
     for ligne in m.chunks(5) {
@@ -11,10 +12,10 @@ fn afficher(m: &Motif) {
     }
 }
 
-fn afficher_historique (titre: &str, historique: &[(usize, usize)]) {
+fn afficher_historique (titre: &str, historique: &[Etape]) {
     println!("{titre}");
-    for (i, (erreur_a, erreur_c)) in historique.iter().enumerate() {
-        println!("étape {i} : erreur A = {erreur_a}, erreur C = {erreur_c}");
+    for (i, e) in historique.iter().enumerate() {
+        println!("étape {i} ({:?}) : A = {:?}  C = {:?}", e.presente, e.erreur_a, e.erreur_c);
     }
 }
 
@@ -24,9 +25,9 @@ fn main() {
     println!("Motif C :");
     afficher(&C);
 
-    let mu = 0.02;
+    let mu = 0.8;
 
-    let (reseau1, historique1) = apprentissage::methode_sequentielle(0.02);
+    let (reseau1, historique1) = apprentissage::methode_sequentielle(mu);
     afficher_historique("Méthode séquentielle", &historique1);
     println!("réseau correct : {}\n", apprentissage::est_correct(&reseau1));
 

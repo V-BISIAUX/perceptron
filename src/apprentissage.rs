@@ -1,57 +1,89 @@
 use crate::motif::{Motif, A, C};
 use crate::perceptron::{Perceptron, N_SORTIES};
 
-const CIBLE_A: [u8; N_SORTIES] = [1, 0];
-const CIBLE_C: [u8; N_SORTIES] = [0, 1];
 const MAX_ITERATIONS: usize = 1000;
 
-fn erreur(cible: [u8; N_SORTIES], resultat: [u8; N_SORTIES]) -> usize {
-    cible.iter().zip(resultat.iter()).filter(|(c, r)| c != r).count()
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Lettre {
+    A,
+    C,
 }
 
-fn erreur_motif(reseau: &Perceptron, x: &Motif, cible: [u8; N_SORTIES]) -> usize {
-    erreur(cible, reseau.propager(x))
+impl Lettre {
+    pub fn motif(self) -> &'static Motif {
+        match self {
+            Lettre::A => &A,
+            Lettre::C => &C,
+        }
+    }
+
+    pub fn cible(self) -> [u8; N_SORTIES] {
+        match self {
+            Lettre::A => [1, 0],
+            Lettre::C => [0, 1],
+        }
+    }
+}
+
+fn erreur(cible: [u8; N_SORTIES], resultat: [u8; N_SORTIES]) -> [i8; N_SORTIES] {
+    let mut e = [0i8; N_SORTIES];
+    for i in 0..N_SORTIES {
+        e[i] = cible[i] as i8 - resultat[i] as i8;
+    }
+    e
+}
+
+fn erreur_motif(reseau: &Perceptron, lettre: Lettre) -> [i8; N_SORTIES] {
+    erreur(lettre.cible(), reseau.propager(lettre.motif()))
 }
 
 pub fn est_correct(reseau: &Perceptron) -> bool {
-    erreur_motif(reseau, &A, CIBLE_A) == 0 && erreur_motif(reseau, &C, CIBLE_C) == 0
+    erreur_motif(reseau, Lettre::A) == [0; N_SORTIES] && erreur_motif(reseau, Lettre::C) == [0; N_SORTIES]
 }
 
-fn mesurer(reseau: &Perceptron) -> (usize, usize) {
-    (
-        erreur_motif(reseau, &A, CIBLE_A),
-        erreur_motif(reseau, &C, CIBLE_C),
-    )
+
+pub struct Etape {
+    pub presente: Option<Lettre>,
+    pub erreur_a: [i8; N_SORTIES],
+    pub erreur_c: [i8; N_SORTIES],
 }
 
-pub fn methode_sequentielle (mu: f32) -> (Perceptron, Vec<(usize, usize)>) {
+fn mesurer(reseau: &Perceptron, presente: Option<Lettre>) -> Etape {
+    Etape {
+        presente,
+        erreur_a: erreur_motif(reseau, Lettre::A),
+        erreur_c: erreur_motif(reseau, Lettre::C),
+    }
+}
+
+pub fn methode_sequentielle (mu: f32) -> (Perceptron, Vec<Etape>) {
     let mut reseau = Perceptron::new();
-    let mut historique = vec! [mesurer(&reseau)];
+    let mut historique = vec! [mesurer(&reseau, None)];
 
-    for (motif, cible) in [(&A, CIBLE_A), (&C, CIBLE_C)] {
+    for lettre in [Lettre::A, Lettre::C] {
         for _ in 0..MAX_ITERATIONS {
-            if erreur_motif(&reseau, motif, cible) == 0 {
+            if erreur_motif(&reseau, lettre) == [0; N_SORTIES] {
                 break;
             }
-            reseau.apprendre(motif, cible, mu);
-            historique.push(mesurer(&reseau));
+            reseau.apprendre(lettre.motif(), lettre.cible(), mu);
+            historique.push(mesurer(&reseau, Some(lettre)));
         }
     }
     (reseau, historique)
 }
 
-pub fn methode_alterne(mu: f32) -> (Perceptron, Vec<(usize, usize)>) {
+pub fn methode_alterne(mu: f32) -> (Perceptron, Vec<Etape>) {
     let mut reseau = Perceptron::new();
-    let mut historique = vec![mesurer(&reseau)];
+    let mut historique = vec![mesurer(&reseau, None)];
 
-    for _ in 0..MAX_ITERATIONS {
-        if est_correct(&reseau) {
-            break;
+    'tours: for _ in 0..MAX_ITERATIONS {
+        for lettre in [Lettre::A, Lettre::C] {
+            if est_correct(&reseau) {
+                break 'tours;
+            }
+            reseau.apprendre(lettre.motif(), lettre.cible(), mu);
+            historique.push(mesurer(&reseau, Some(lettre)));
         }
-        reseau.apprendre(&A, CIBLE_A, mu);
-        historique.push(mesurer(&reseau));
-        reseau.apprendre(&C, CIBLE_C, mu);
-        historique.push(mesurer(&reseau));
     }
     (reseau, historique)
 }
