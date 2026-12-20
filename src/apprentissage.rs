@@ -1,6 +1,8 @@
 use crate::motif::{Motif, A, C};
 use crate::perceptron::{Perceptron, N_SORTIES};
 
+use std::fmt;
+
 const MAX_ITERATIONS: usize = 1000;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -21,6 +23,15 @@ impl Lettre {
         match self {
             Lettre::A => [1, 0],
             Lettre::C => [0, 1],
+        }
+    }
+}
+
+impl fmt::Display for Lettre {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Lettre::A => write!(f, "A"),
+            Lettre::C => write!(f, "C"),
         }
     }
 }

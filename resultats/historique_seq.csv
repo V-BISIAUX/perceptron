@@ -1,0 +1,4 @@
+etape,lettre,err_a0,err_a1,err_c0,err_c1
+0,-,1,0,0,1
+1,A,0,0,-1,1
+2,C,0,-1,0,0
