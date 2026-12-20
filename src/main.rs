@@ -2,18 +2,12 @@ mod motif;
 mod perceptron;
 mod apprentissage;
 mod export;
+mod python;
 
 use std::fs;
 
-use motif::{Motif, A, C};
+use motif::{A, C};
 use apprentissage::Etape;
-
-fn afficher(m: &Motif) {
-    for ligne in m.chunks(5) {
-        let s: String = ligne.iter().map(|&p| if p > 0.5 { '#' } else { '.' }).collect();
-        println!("{s}");
-    }
-}
 
 fn afficher_historique (titre: &str, historique: &[Etape]) {
     println!("{titre}");
@@ -24,11 +18,6 @@ fn afficher_historique (titre: &str, historique: &[Etape]) {
 }
 
 fn main() {
-    println!("Motif A :");
-    afficher(&A);
-    println!("Motif C :");
-    afficher(&C);
-
     let mu = 0.8;
 
     let (reseau1, historique1) = apprentissage::methode_sequentielle(mu);
@@ -52,4 +41,6 @@ fn main() {
         .expect("Export historique alt impossible");
     export::ecrire_matrice("resultats/poids_alt.csv", &reseau2.poids)
         .expect("Export poids alt impossible");
+
+    python::lancer_plots();
 }
