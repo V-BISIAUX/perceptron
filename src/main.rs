@@ -3,6 +3,7 @@ mod perceptron;
 mod apprentissage;
 mod export;
 mod python;
+mod bruit;
 
 use std::fs;
 
@@ -41,6 +42,10 @@ fn main() {
         .expect("Export historique alt impossible");
     export::ecrire_matrice("resultats/poids_alt.csv", &reseau2.poids)
         .expect("Export poids alt impossible");
+
+    let courbe = bruit::courbe(&reseau1, &reseau2);
+    export::ecrire_bruit("resultats/bruit.csv", &courbe)
+        .expect("Export bruit impossible");
 
     python::lancer_plots();
 }

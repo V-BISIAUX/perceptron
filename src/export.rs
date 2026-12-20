@@ -34,3 +34,12 @@ pub fn ecrire_matrice(chemin: &str, matrice: &[[f32; N_ENTREES]]) -> io::Result<
     }
     Ok(())
 }
+
+pub fn ecrire_bruit(chemin: &str, courbe: &[(f64, f64, f64)]) -> io::Result<()> {
+    let mut fichier = File::create(chemin)?;
+    writeln!(fichier, "p,seq,alt")?;
+    for (p, seq, alt) in courbe {
+        writeln!(fichier, "{p},{seq},{alt}")?;
+    }
+    Ok(())
+}

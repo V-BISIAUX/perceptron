@@ -44,8 +44,21 @@ def tracer_poids():
     fig.tight_layout()
     fig.savefig("resultats/poids.png")
 
+def tracer_bruit():
+    d = np.genfromtxt("resultats/bruit.csv", delimiter=",", names=True)
+    fig, ax = plt.subplots()
+    ax.plot(d["p"], d["seq"], "o-", label="méthode séquentielle")
+    ax.plot(d["p"], d["alt"], "s--", label="méthode alternée")
+    ax.set_xlabel("probabilité d'inversion d'un pixel (p)")
+    ax.set_ylabel("taux de bonnes réponses")
+    ax.set_ylim(0, 1.05)
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.savefig("resultats/bruit.png")
+
 
 tracer_motifs()
 tracer_erreurs("seq")
 tracer_erreurs("alt")
 tracer_poids()
+tracer_bruit()
