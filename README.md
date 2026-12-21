@@ -8,7 +8,7 @@ The network and the experiments are written in **Rust**. All plots are made with
 ## Requirements
 
 - **Rust** (with `cargo`), installed through [rustup](https://rustup.rs).
-- **Python 3** with `numpy` and `matplotlib`:
+- **Python 3** (3.8 or newer) with `numpy` and `matplotlib` (version 3.5 or newer):
 
   ```bash
   # Debian / Ubuntu / WSL
